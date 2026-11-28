@@ -22,40 +22,36 @@ class _HomeScreenState extends State<HomeScreen> {
     'Others',
   ];
 
-  final List<Map<String, dynamic>> rooms = [
+  final List<Map<String, String>> rooms = [
     {
       'title': 'Friendly Voice Chat',
       'host': 'Ador Host',
       'members': '128',
       'country': 'Bangladesh',
-      'color': Colors.green,
     },
     {
       'title': 'Music & Friendship',
       'host': 'Live Music',
       'members': '86',
       'country': 'India',
-      'color': Colors.orange,
     },
     {
       'title': 'Open Talk Room',
       'host': 'Voice Star',
       'members': '54',
       'country': 'Pakistan',
-      'color': Colors.purple,
     },
     {
       'title': 'Night Voice Party',
       'host': 'Night Host',
       'members': '92',
       'country': 'Nepal',
-      'color': Colors.blue,
     },
   ];
 
   @override
   Widget build(BuildContext context) {
-    final pages = [
+    final List<Widget> pages = [
       homeContent(),
       const SimplePage(title: 'Explore'),
       const SimplePage(title: 'Messages'),
@@ -64,9 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5FAF6),
-      body: SafeArea(
-        child: pages[selectedIndex],
-      ),
+      body: SafeArea(child: pages[selectedIndex]),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: (index) {
@@ -77,22 +71,21 @@ class _HomeScreenState extends State<HomeScreen> {
         type: BottomNavigationBarType.fixed,
         selectedItemColor: const Color(0xFF00A86B),
         unselectedItemColor: Colors.grey,
-        backgroundColor: Colors.white,
         items: const [
           BottomNavigationBarItem(
-            icon: Icon(Icons.home_rounded),
+            icon: Icon(Icons.home),
             label: 'Home',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.explore_rounded),
+            icon: Icon(Icons.explore),
             label: 'Explore',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.chat_bubble_rounded),
+            icon: Icon(Icons.chat),
             label: 'Messages',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_rounded),
+            icon: Icon(Icons.person),
             label: 'Profile',
           ),
         ],
@@ -123,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: Color(0xFF008B58),
                             ),
                           ),
-                          SizedBox(height: 4),
+                          SizedBox(height: 5),
                           Text(
                             'Connect with friends around the world',
                             style: TextStyle(
@@ -137,9 +130,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     IconButton(
                       onPressed: () {},
                       icon: const Icon(
-                        Icons.notifications_none_rounded,
+                        Icons.notifications_none,
                         color: Color(0xFF008B58),
-                        size: 28,
                       ),
                     ),
                     IconButton(
@@ -147,14 +139,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: const Icon(
                         Icons.account_balance_wallet_outlined,
                         color: Color(0xFF008B58),
-                        size: 27,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 20),
 
-                // Banner
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(22),
@@ -181,21 +171,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 8),
                       const Text(
                         'Meet new people. Talk. Share happiness.',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                        ),
+                        style: TextStyle(color: Colors.white),
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 15),
                       ElevatedButton(
-                        onPressed: () {},
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: const Color(0xFF008B58),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(25),
-                          ),
-                        ),
+                        onPressed: () {
+                          setState(() {
+                            selectedIndex = 1;
+                          });
+                        },
                         child: const Text('Explore Rooms'),
                       ),
                     ],
@@ -203,7 +187,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
 
                 const SizedBox(height: 24),
-
                 const Text(
                   'Categories',
                   style: TextStyle(
@@ -219,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     scrollDirection: Axis.horizontal,
                     itemCount: categories.length,
                     itemBuilder: (context, index) {
-                      final selected = selectedCategory == index;
+                      final bool selected = selectedCategory == index;
 
                       return GestureDetector(
                         onTap: () {
@@ -230,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Container(
                           margin: const EdgeInsets.only(right: 9),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 17,
+                            horizontal: 16,
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
@@ -247,9 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Text(
                             categories[index],
                             style: TextStyle(
-                              color: selected
-                                  ? Colors.white
-                                  : Colors.black87,
+                              color: selected ? Colors.white : Colors.black87,
                               fontWeight: FontWeight.w600,
                               fontSize: 12,
                             ),
@@ -261,35 +242,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
 
                 const SizedBox(height: 24),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Live Voice Rooms',
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () {},
-                      child: const Text(
-                        'See All',
-                        style: TextStyle(
-                          color: Color(0xFF00A86B),
-                        ),
-                      ),
-                    ),
-                  ],
+                const Text(
+                  'Live Voice Rooms',
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
+                const SizedBox(height: 14),
               ],
             ),
           ),
         ),
 
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(18, 0, 18, 20),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
           sliver: SliverList(
             delegate: SliverChildBuilderDelegate(
               (context, index) {
@@ -303,7 +270,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     borderRadius: BorderRadius.circular(18),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.04),
+                        color: Colors.black.withOpacity(0.04),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -312,28 +279,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Row(
                     children: [
                       Container(
-                        height: 58,
-                        width: 58,
+                        height: 55,
+                        width: 55,
                         decoration: BoxDecoration(
-                          color: room['color'].withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(16),
+                          color: const Color(0xFF00A86B).withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(15),
                         ),
-                        child: Icon(
-                          Icons.headphones_rounded,
-                          color: room['color'],
-                          size: 30,
+                        child: const Icon(
+                          Icons.headphones,
+                          color: Color(0xFF00A86B),
+                          size: 29,
                         ),
                       ),
-                      const SizedBox(width: 13),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              room['title'],
+                              room['title']!,
                               style: const TextStyle(
-                                fontSize: 15,
                                 fontWeight: FontWeight.bold,
+                                fontSize: 15,
                               ),
                             ),
                             const SizedBox(height: 5),
@@ -345,22 +312,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             const SizedBox(height: 5),
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.headphones,
-                                  size: 13,
-                                  color: Color(0xFF00A86B),
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  '${room['members']} listeners',
-                                  style: const TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              '${room['members']} listeners',
+                              style: const TextStyle(
+                                color: Colors.grey,
+                                fontSize: 11,
+                              ),
                             ),
                           ],
                         ),
@@ -370,12 +327,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF00A86B),
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 15,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
                         ),
                         child: const Text('Join'),
                       ),
@@ -408,7 +359,6 @@ class SimplePage extends StatelessWidget {
         title: Text(title),
         backgroundColor: Colors.white,
         foregroundColor: const Color(0xFF008B58),
-        elevation: 0,
       ),
       body: Center(
         child: Text(
