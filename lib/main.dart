@@ -1,6 +1,5 @@
 
 import 'package:flutter/material.dart';
-import 'profile_screen.dart';
 import 'home_screen.dart';
 
 void main() {
@@ -32,10 +31,10 @@ class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
   void openHome(BuildContext context, String method) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$method Login will be connected soon!'),
-        backgroundColor: darkGreen,
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const HomeScreen(),
       ),
     );
   }
@@ -46,7 +45,6 @@ class LoginScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Green background
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -62,7 +60,6 @@ class LoginScreen extends StatelessWidget {
             ),
           ),
 
-          // Background decorations
           Positioned(
             top: -100,
             left: -100,
@@ -79,7 +76,6 @@ class LoginScreen extends StatelessWidget {
             child: circle(260, brightGreen.withOpacity(0.12)),
           ),
 
-          // Floating hearts
           const Positioned(
             top: 120,
             right: 70,
@@ -108,7 +104,6 @@ class LoginScreen extends StatelessWidget {
             ),
           ),
 
-          // Bottom waves
           Positioned(
             left: 0,
             right: 0,
@@ -119,7 +114,6 @@ class LoginScreen extends StatelessWidget {
             ),
           ),
 
-          // Main content
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -136,7 +130,6 @@ class LoginScreen extends StatelessWidget {
                         children: [
                           const SizedBox(height: 95),
 
-                          // Ador logo
                           Stack(
                             alignment: Alignment.center,
                             children: [
@@ -145,20 +138,18 @@ class LoginScreen extends StatelessWidget {
                                 color: Colors.white,
                                 size: 125,
                               ),
-                              Positioned(
-                                child: Transform.rotate(
-                                  angle: -0.35,
-                                  child: Container(
-                                    width: 145,
-                                    height: 30,
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: Colors.white,
-                                        width: 7,
-                                      ),
-                                      borderRadius:
-                                          BorderRadius.circular(100),
+                              Transform.rotate(
+                                angle: -0.35,
+                                child: Container(
+                                  width: 145,
+                                  height: 30,
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 7,
                                     ),
+                                    borderRadius:
+                                        BorderRadius.circular(100),
                                   ),
                                 ),
                               ),
@@ -185,13 +176,11 @@ class LoginScreen extends StatelessWidget {
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 17,
-                              fontWeight: FontWeight.w400,
                             ),
                           ),
 
                           const SizedBox(height: 65),
 
-                          // Google Login
                           SizedBox(
                             width: double.infinity,
                             height: 68,
@@ -234,7 +223,6 @@ class LoginScreen extends StatelessWidget {
 
                           const SizedBox(height: 35),
 
-                          // OR divider
                           const Row(
                             children: [
                               Expanded(
@@ -267,7 +255,6 @@ class LoginScreen extends StatelessWidget {
 
                           const SizedBox(height: 30),
 
-                          // Facebook and Phone
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -389,7 +376,6 @@ class LoginScreen extends StatelessWidget {
   }
 }
 
-// Decorative bottom waves
 class WavePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
