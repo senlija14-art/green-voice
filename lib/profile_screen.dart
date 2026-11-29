@@ -55,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
       homeContent(),
       const SimplePage(title: 'Explore'),
       const SimplePage(title: 'Messages'),
-      const ProfileScreen(),
+      ProfileScreen(),
     ];
 
     return Scaffold(
@@ -144,7 +144,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 20),
-
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(22),
@@ -185,7 +184,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
-
                 const SizedBox(height: 24),
                 const Text(
                   'Categories',
@@ -195,7 +193,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-
                 SizedBox(
                   height: 42,
                   child: ListView.builder(
@@ -230,7 +227,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Text(
                             categories[index],
                             style: TextStyle(
-                              color: selected ? Colors.white : Colors.black87,
+                              color: selected
+                                  ? Colors.white
+                                  : Colors.black87,
                               fontWeight: FontWeight.w600,
                               fontSize: 12,
                             ),
@@ -240,7 +239,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
                 ),
-
                 const SizedBox(height: 24),
                 const Text(
                   'Live Voice Rooms',
@@ -254,7 +252,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           sliver: SliverList(
