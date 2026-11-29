@@ -1,8 +1,16 @@
 
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'home_screen.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Supabase.initialize(
+    url: 'https://yoicutbnblnrjytgcehs.supabase.co',
+    anonKey: 'sb_publishable_EWLjhL6DbfFbooH8w6IEJg_eLlR0djP',
+  );
+
   runApp(const AdorApp());
 }
 
