@@ -1,6 +1,4 @@
 
-
-
 import 'package:flutter/material.dart';
 import 'profile_screen.dart';
 
@@ -104,7 +102,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // Game Star Banner
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             height: 135,
@@ -141,7 +138,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 18),
 
-          // Three banners
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
@@ -155,7 +151,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 22),
 
-          // My Room
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
@@ -171,7 +166,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 TextButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Create Room coming soon')),
+                      const SnackBar(
+                        content: Text('Create Room coming soon'),
+                      ),
                     );
                   },
                   child: const Text('+ Create'),
@@ -189,7 +186,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             child: const Row(
               children: [
-                Icon(Icons.meeting_room, color: Color(0xFF008C4A), size: 30),
+                Icon(
+                  Icons.meeting_room,
+                  color: Color(0xFF008C4A),
+                  size: 30,
+                ),
                 SizedBox(width: 12),
                 Expanded(child: Text('Create your own voice room')),
                 Icon(Icons.arrow_forward_ios, size: 16),
@@ -199,7 +200,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 22),
 
-          // Hot Users
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
             child: Text(
@@ -207,7 +207,9 @@ class _HomeScreenState extends State<HomeScreen> {
               style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
             ),
           ),
+
           const SizedBox(height: 12),
+
           SizedBox(
             height: 90,
             child: ListView(
@@ -238,7 +240,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 18),
 
-          // Categories
           SizedBox(
             height: 43,
             child: ListView.builder(
@@ -247,6 +248,7 @@ class _HomeScreenState extends State<HomeScreen> {
               itemCount: categories.length,
               itemBuilder: (context, index) {
                 final selected = selectedCategory == index;
+
                 return GestureDetector(
                   onTap: () {
                     setState(() {
@@ -278,7 +280,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
           const SizedBox(height: 16),
 
-          // Room Cards
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: GridView.builder(
@@ -316,7 +317,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       const SizedBox(height: 5),
                       const Text(
                         '0 People Online',
-                        style: TextStyle(color: Colors.grey, fontSize: 12),
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),
