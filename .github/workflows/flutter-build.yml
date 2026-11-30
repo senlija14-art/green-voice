@@ -98,6 +98,28 @@ jobs:
         working-directory: app
         run: flutter pub get
 
+      - name: Patch Plugins for Gradle 9
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          pub_cache = Path(os.environ.get("PUB_CACHE", Path.home() / ".pub-cache"))
+          hosted = pub_cache / "hosted"
+          count = 0
+
+          if hosted.exists():
+              for pattern in ("build.gradle", "build.gradle.kts"):
+                  for file in hosted.rglob(pattern):
+                      text = file.read_text(errors="ignore")
+                      if "jcenter()" in text:
+                          file.write_text(text.replace("jcenter()", "mavenCentral()"))
+                          print(f"Patched: {file}")
+                          count += 1
+
+          print(f"Total patched files: {count}")
+          PY
+
       - name: Check Dependencies
         working-directory: app
         run: flutter pub deps
