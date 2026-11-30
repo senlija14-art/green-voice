@@ -3,6 +3,9 @@ name: Ador Android Build
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -12,29 +15,42 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.24.5'
           channel: stable
+          cache: true
 
-      - name: Create Flutter Project
+      - name: Create Android Project
         run: |
           flutter create \
             --platforms=android \
             --org com.ador.live \
             app
 
-      - name: Build APK
-        working-directory: app
+      - name: Copy Ador Source Code
         run: |
-          flutter pub get
-          flutter build apk --release
+          cp pubspec.yaml app/pubspec.yaml
+          rm -rf app/lib
+          cp -r lib app/lib
+          if [ -d assets ]; then
+            cp -r assets app/assets
+          fi
 
-      - name: Upload APK
+      - name: Install Dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build Ador APK
+        working-directory: app
+        run: flutter build apk --release
+
+      - name: Upload Ador APK
         uses: actions/upload-artifact@v4
         with:
-          name: Ador-APK
+          name: Ador-Android
           path: app/build/app/outputs/flutter-apk/app-release.apk
