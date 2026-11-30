@@ -32,7 +32,19 @@ jobs:
           cache: true
 
       - name: Verify Flutter
-        run: flutter --version
+        run: |
+          flutter --version
+          java -version
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK Packages
+        run: |
+          sdkmanager --install "platforms;android-37"
+          sdkmanager --install "build-tools;37.0.0"
+          sdkmanager --install "ndk;28.2.13676358"
+          yes | sdkmanager --licenses
 
       - name: Create Android Project
         run: flutter create --platforms=android --org com.ador.live app
@@ -46,54 +58,53 @@ jobs:
             cp -r assets app/assets
           fi
 
-      - name: Setup Android SDK
-        run: |
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "ERROR: sdkmanager not found"
-            exit 1
-          fi
-
-          yes | "$SDKMANAGER" --licenses || true
-
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
-
       - name: Install Dependencies
         working-directory: app
         run: flutter pub get
 
-      - name: Fix Android compileSdk
+      - name: Configure Android SDK
         working-directory: app
         run: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          files = [
+          candidates = [
               Path("android/app/build.gradle"),
               Path("android/app/build.gradle.kts")
           ]
 
-          file = next((p for p in files if p.exists()), None)
+          gradle = next((p for p in candidates if p.exists()), None)
 
-          if file is None:
+          if gradle is None:
               raise SystemExit("Android Gradle file not found")
 
-          source = file.read_text()
+          source = gradle.read_text()
 
-          source, count = re.subn(
-              r'(?m)^(\s*compileSdk\s*(?:=\s*)?).*$',
-              r'\g<1>35',
-              source,
-              count=1
-          )
+          patterns = [
+              (r'(?m)^(\s*compileSdk\s*=\s*).*$',
+               r'\g<1>37'),
+              (r'(?m)^(\s*compileSdk\s+).*$',
+               r'\g<1>37'),
+              (r'(?m)^(\s*compileSdkVersion\s+).*$',
+               r'\g<1>37')
+          ]
 
-          if count == 0:
-              raise SystemExit("compileSdk setting not found")
+          changed = False
 
-          file.write_text(source)
-          print("compileSdk set to 35")
+          for pattern, replacement in patterns:
+              source, count = re.subn(
+                  pattern, replacement, source, count=1
+              )
+              if count:
+                  changed = True
+                  break
+
+          if not changed:
+              raise SystemExit("Could not find compileSdk setting")
+
+          gradle.write_text(source)
+          print("Android compileSdk configured: 37")
           PY
 
       - name: Fix Zego Gradle
@@ -109,26 +120,29 @@ jobs:
               source = file.read_text()
               source = source.replace("jcenter()", "mavenCentral()")
 
-              pattern = re.compile(
+              kotlin = re.compile(
                   r"(?m)^[ \t]*apply plugin:\s*['\"]kotlin-android['\"][ \t]*\n"
               )
 
-              kotlin_lines = pattern.findall(source)
-              source = pattern.sub("", source)
+              found = kotlin.findall(source)
+              source = kotlin.sub("", source)
 
-              if kotlin_lines:
-                  android_pattern = re.compile(
-                      r"(?m)^([ \t]*apply plugin:\s*['\"]com\.android\.library['\"][ \t]*)$"
+              if found:
+                  android = re.search(
+                      r"(?m)^([ \t]*apply plugin:\s*['\"]com\.android\.library['\"][ \t]*)$",
+                      source
                   )
-                  match = android_pattern.search(source)
 
-                  if match:
-                      indent = re.match(r"[ \t]*", match.group(1)).group()
+                  if android:
+                      indent = re.match(
+                          r"[ \t]*", android.group(1)
+                      ).group()
+
                       source = (
-                          source[:match.end()]
-                          + "\n"
-                          + indent + "apply plugin: 'kotlin-android'"
-                          + source[match.end():]
+                          source[:android.end()]
+                          + "\n" + indent
+                          + "apply plugin: 'kotlin-android'"
+                          + source[android.end():]
                       )
 
               file.write_text(source)
