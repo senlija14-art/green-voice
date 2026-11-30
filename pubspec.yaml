@@ -14,8 +14,8 @@ dependencies:
 
   supabase_flutter: ^2.14.2
 
-  zego_uikit: ^2.29.4
-  zego_uikit_prebuilt_live_audio_room: ^3.16.12
+  zego_uikit: 2.29.3
+  zego_uikit_prebuilt_live_audio_room: 3.16.10
 
 dev_dependencies:
   flutter_lints: ^4.0.0
