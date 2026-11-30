@@ -18,9 +18,6 @@ const Color darkGreen = Color(0xFF004D32);
 const Color mainGreen = Color(0xFF008C4A);
 const Color brightGreen = Color(0xFF19D66B);
 
-const String googleRedirectUrl =
-    'com.ador.live://login-callback/';
-
 class AdorApp extends StatelessWidget {
   const AdorApp({super.key});
 
@@ -53,77 +50,60 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     super.initState();
 
-    Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-      if (data.event == AuthChangeEvent.signedIn ||
-          data.event == AuthChangeEvent.initialSession) {
-        if (Supabase.instance.client.auth.currentSession != null) {
-          openHome();
-        }
+    Supabase.instance.client.auth.onAuthStateChange.listen((authState) {
+      if (authState.event == AuthChangeEvent.signedIn) {
+        _openHome();
       }
     });
 
     if (Supabase.instance.client.auth.currentSession != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        openHome();
+        _openHome();
       });
     }
   }
 
-  void openHome() {
+  void _openHome() {
     if (!mounted || navigating) return;
 
     navigating = true;
 
-    Navigator.pushReplacement(
-      context,
+    Navigator.of(context).pushReplacement(
       MaterialPageRoute(
         builder: (_) => const HomeScreen(),
       ),
     );
   }
 
-  Future<void> signInWithGoogle() async {
+  Future<void> _googleLogin() async {
     if (googleLoading) return;
 
-    setState(() {
-      googleLoading = true;
-    });
+    setState(() => googleLoading = true);
 
     try {
-      final launched =
-          await Supabase.instance.client.auth.signInWithOAuth(
+      await Supabase.instance.client.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo: googleRedirectUrl,
+        redirectTo: 'com.ador.live://login-callback/',
       );
+    } catch (error) {
+      if (!mounted) return;
 
-      if (!launched && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Google Login চালু করা যায়নি'),
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Google Login Error: $e'),
-          ),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Google Login failed: $error'),
+        ),
+      );
     } finally {
       if (mounted) {
-        setState(() {
-          googleLoading = false;
-        });
+        setState(() => googleLoading = false);
       }
     }
   }
 
-  void showNotReady(String method) {
+  void _notAvailable(String method) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('$method Login এখনো চালু করা হয়নি'),
+        content: Text('$method Login এখনো চালু হয়নি'),
       ),
     );
   }
@@ -152,17 +132,17 @@ class _LoginScreenState extends State<LoginScreen> {
           Positioned(
             top: -100,
             left: -100,
-            child: circle(330, Colors.white.withOpacity(0.12)),
+            child: _circle(330, Colors.white.withOpacity(0.12)),
           ),
           Positioned(
             top: 300,
             right: -170,
-            child: circle(340, brightGreen.withOpacity(0.16)),
+            child: _circle(340, brightGreen.withOpacity(0.16)),
           ),
           Positioned(
             bottom: 150,
             left: -130,
-            child: circle(260, brightGreen.withOpacity(0.12)),
+            child: _circle(260, brightGreen.withOpacity(0.12)),
           ),
 
           const Positioned(
@@ -276,7 +256,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: ElevatedButton(
                               onPressed: googleLoading
                                   ? null
-                                  : signInWithGoogle,
+                                  : _googleLogin,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
                                 foregroundColor: darkGreen,
@@ -350,18 +330,18 @@ class _LoginScreenState extends State<LoginScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              socialButton(
+                              _socialButton(
                                 icon: Icons.facebook,
                                 color: const Color(0xFF1877F2),
                                 onTap: () =>
-                                    showNotReady('Facebook'),
+                                    _notAvailable('Facebook'),
                               ),
                               const SizedBox(width: 65),
-                              socialButton(
+                              _socialButton(
                                 icon: Icons.phone,
                                 color: const Color(0xFF079D50),
                                 onTap: () =>
-                                    showNotReady('Phone'),
+                                    _notAvailable('Phone'),
                               ),
                             ],
                           ),
@@ -425,7 +405,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  static Widget circle(double size, Color color) {
+  static Widget _circle(double size, Color color) {
     return Container(
       width: size,
       height: size,
@@ -436,7 +416,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  static Widget socialButton({
+  static Widget _socialButton({
     required IconData icon,
     required Color color,
     required VoidCallback onTap,
@@ -477,18 +457,10 @@ class WavePainter extends CustomPainter {
 
     final firstPath = Path()
       ..moveTo(0, 45)
-      ..quadraticBezierTo(
-        size.width * 0.35,
-        5,
-        size.width * 0.60,
-        55,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.82,
-        100,
-        size.width,
-        25,
-      )
+      ..quadraticBezierTo(size.width * 0.35, 5,
+          size.width * 0.60, 55)
+      ..quadraticBezierTo(size.width * 0.82, 100,
+          size.width, 25)
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
@@ -501,18 +473,10 @@ class WavePainter extends CustomPainter {
 
     final secondPath = Path()
       ..moveTo(0, 100)
-      ..quadraticBezierTo(
-        size.width * 0.35,
-        50,
-        size.width * 0.60,
-        100,
-      )
-      ..quadraticBezierTo(
-        size.width * 0.82,
-        145,
-        size.width,
-        75,
-      )
+      ..quadraticBezierTo(size.width * 0.35, 50,
+          size.width * 0.60, 100)
+      ..quadraticBezierTo(size.width * 0.82, 145,
+          size.width, 75)
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
