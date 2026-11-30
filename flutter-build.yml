@@ -1,4 +1,3 @@
-
 name: Ador Android Build
 
 on:
@@ -21,25 +20,28 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.5'
-          channel: stable
-          cache: true
+          flutter-version: '3.29.0'
+
+      - name: Verify Flutter and Dart
+        run: |
+          flutter --version
+          dart --version
 
       - name: Create Android Project
         run: |
-          flutter create \
-            --platforms=android \
-            --org com.ador.live \
-            app
+          flutter create --platforms=android --org com.ador.live app
 
       - name: Copy Ador Source Code
         run: |
           cp pubspec.yaml app/pubspec.yaml
           rm -rf app/lib
           cp -r lib app/lib
-          if [ -d assets ]; then
-            cp -r assets app/assets
-          fi
+          if [ -d assets ]; then cp -r assets app/assets; fi
+
+      - name: Verify Zego Version
+        working-directory: app
+        run: |
+          grep "zego_uikit:" pubspec.yaml
 
       - name: Install Dependencies
         working-directory: app
