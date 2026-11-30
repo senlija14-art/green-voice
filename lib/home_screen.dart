@@ -2,8 +2,9 @@
 import 'package:flutter/material.dart';
 import 'profile_screen.dart';
 
-const Color mainGreen = Color(0xFF00A86B);
-const Color darkGreen = Color(0xFF003D30);
+const Color mainGreen = Color(0xFF00D879);
+const Color darkGreen = Color(0xFF061B14);
+const Color cardGreen = Color(0xFF102A20);
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,49 +14,45 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int selectedIndex = 0;
-  int selectedCategory = 0;
-
-  final List<String> categories = [
-    'All', 'South Asia', 'Southeast Asia',
-    'Middle East', 'Europe', 'Others',
-  ];
+  int selectedNav = 0;
+  int selectedTab = 1;
 
   final List<Map<String, String>> rooms = [
     {
-      'title': 'Friendly Voice Chat',
-      'host': 'Ador Host',
+      'name': 'Happy Party',
+      'host': 'Happy Friends',
       'members': '128',
-      'country': 'Bangladesh',
+      'image':
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600',
     },
     {
-      'title': 'Music & Friendship',
-      'host': 'Live Music',
+      'name': 'Music Room',
+      'host': 'Music Lovers',
       'members': '86',
-      'country': 'India',
+      'image':
+          'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600',
     },
     {
-      'title': 'Open Talk Room',
-      'host': 'Voice Star',
+      'name': 'Friends Talk',
+      'host': 'Best Friends',
       'members': '54',
-      'country': 'Pakistan',
+      'image':
+          'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600',
     },
     {
-      'title': 'Night Voice Party',
-      'host': 'Night Host',
+      'name': 'Love Room',
+      'host': 'Love Community',
       'members': '92',
-      'country': 'Nepal',
+      'image':
+          'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600',
     },
   ];
 
-  void openRoom(String title, {bool isHost = false}) {
+  void openRoom(String title) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => VoiceRoomScreen(
-          roomTitle: title,
-          isHost: isHost,
-        ),
+        builder: (_) => VoiceRoomScreen(roomTitle: title),
       ),
     );
   }
@@ -64,30 +61,55 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final pages = [
       homeContent(),
-      const SimplePage(title: 'Explore'),
-      const SimplePage(title: 'Messages'),
+      const SimplePage(title: 'Party'),
+      const SimplePage(title: 'Live'),
+      const SimplePage(title: 'Inbox'),
       const ProfileScreen(),
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5FAF6),
-      body: SafeArea(child: pages[selectedIndex]),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: selectedIndex,
-        onTap: (index) => setState(() => selectedIndex = index),
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: mainGreen,
-        unselectedItemColor: Colors.grey,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.explore), label: 'Explore'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat), label: 'Messages'),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person), label: 'Profile'),
-        ],
+      backgroundColor: darkGreen,
+      body: SafeArea(child: pages[selectedNav]),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: Color(0xFF0B241A),
+          border: Border(
+            top: BorderSide(color: Colors.white12),
+          ),
+        ),
+        child: BottomNavigationBar(
+          currentIndex: selectedNav,
+          onTap: (i) => setState(() => selectedNav = i),
+          backgroundColor: const Color(0xFF0B241A),
+          type: BottomNavigationBarType.fixed,
+          selectedItemColor: mainGreen,
+          unselectedItemColor: Colors.white54,
+          showUnselectedLabels: true,
+          selectedFontSize: 11,
+          unselectedFontSize: 10,
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.home_rounded),
+              label: 'Home',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.groups_rounded),
+              label: 'Party',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.live_tv_rounded),
+              label: 'Live',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.chat_bubble_outline),
+              label: 'Inbox',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.person_outline),
+              label: 'Profile',
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -97,461 +119,511 @@ class _HomeScreenState extends State<HomeScreen> {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // TOP HEADER
                 Row(
                   children: [
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('ADOR LIVE',
-                            style: TextStyle(
-                              fontSize: 25,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF008B58),
-                            )),
-                          SizedBox(height: 5),
-                          Text('Connect with friends around the world',
-                            style: TextStyle(
-                              color: Colors.grey, fontSize: 12)),
-                        ],
+                    const CircleAvatar(
+                      radius: 23,
+                      backgroundColor: mainGreen,
+                      child: Icon(Icons.person,
+                          color: Colors.white, size: 27),
+                    ),
+                    const SizedBox(width: 9),
+                    const Icon(Icons.workspace_premium,
+                        color: Color(0xFFFFD45B), size: 28),
+                    const Spacer(),
+                    const Text(
+                      'Ador',
+                      style: TextStyle(
+                        fontSize: 31,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                        letterSpacing: 1.5,
                       ),
                     ),
+                    const Spacer(),
                     IconButton(
                       onPressed: () {},
                       icon: const Icon(Icons.notifications_none,
-                        color: mainGreen),
+                          color: Colors.white, size: 27),
                     ),
+                    const Icon(Icons.emoji_events,
+                        color: Color(0xFFFFD45B), size: 28),
+                  ],
+                ),
+
+                const SizedBox(height: 20),
+
+                // FOLLOWING PARTY LIVE
+                Row(
+                  children: [
+                    tab('Following', 0),
+                    tab('Party', 1),
+                    tab('Live', 2),
+                    const Spacer(),
                     IconButton(
                       onPressed: () {},
-                      icon: const Icon(
-                        Icons.account_balance_wallet_outlined,
-                        color: mainGreen),
+                      icon: const Icon(Icons.search,
+                          color: Colors.white, size: 27),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+
+                const SizedBox(height: 12),
+
+                // WELCOME BANNER
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(22),
+                  height: 190,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF00B875), Color(0xFF006B49)],
-                    ),
                     borderRadius: BorderRadius.circular(22),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF087F4A),
+                        Color(0xFF003D2B),
+                        Color(0xFF061A13),
+                      ],
+                    ),
+                    border: Border.all(
+                      color: mainGreen.withOpacity(0.55),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: mainGreen.withOpacity(0.15),
+                        blurRadius: 18,
+                      ),
+                    ],
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Stack(
                     children: [
-                      const Text('WELCOME TO ADOR LIVE',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Meet new people. Talk. Share happiness.',
-                        style: TextStyle(color: Colors.white)),
-                      const SizedBox(height: 15),
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          openRoom('My New Room', isHost: true);
-                        },
-                        icon: const Icon(Icons.add),
-                        label: const Text('Create Live Room'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: darkGreen,
+                      Positioned(
+                        right: 8,
+                        top: 15,
+                        child: Icon(
+                          Icons.mic,
+                          size: 125,
+                          color: mainGreen.withOpacity(0.85),
+                        ),
+                      ),
+                      Positioned(
+                        left: 18,
+                        top: 25,
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'WELCOME TO',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                letterSpacing: 2,
+                              ),
+                            ),
+                            const Text(
+                              'ADOR',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 34,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            const Text(
+                              'Voice Chat Room',
+                              style: TextStyle(
+                                color: Color(0xFF7BFFB8),
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 17),
+                            ElevatedButton(
+                              onPressed: () =>
+                                  openRoom('My Ador Room'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: mainGreen,
+                                foregroundColor: darkGreen,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 10,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(25),
+                                ),
+                              ),
+                              child: const Text(
+                                'Join Now',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 24),
-                const Text('Categories',
-                  style: TextStyle(
-                    fontSize: 19, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 42,
-                  child: ListView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: categories.length,
-                    itemBuilder: (context, index) {
-                      final selected = selectedCategory == index;
-                      return GestureDetector(
-                        onTap: () => setState(
-                          () => selectedCategory = index),
-                        child: Container(
-                          margin: const EdgeInsets.only(right: 9),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: selected ? mainGreen : Colors.white,
-                            borderRadius: BorderRadius.circular(25),
-                            border: Border.all(
-                              color: selected
-                                  ? mainGreen
-                                  : Colors.grey.shade300),
-                          ),
-                          child: Text(categories[index],
-                            style: TextStyle(
-                              color: selected
-                                  ? Colors.white
-                                  : Colors.black87,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 12)),
-                        ),
-                      );
-                    },
-                  ),
+
+                const SizedBox(height: 13),
+
+                // BANNER DOTS
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    dot(true),
+                    dot(false),
+                    dot(false),
+                  ],
                 ),
-                const SizedBox(height: 24),
-                const Text('Live Voice Rooms',
-                  style: TextStyle(
-                    fontSize: 19, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 14),
+
+                const SizedBox(height: 22),
+
+                // POPULAR ROOMS TITLE
+                Row(
+                  children: [
+                    const Text(
+                      'Popular Rooms',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () {},
+                      child: const Text(
+                        'See All  ›',
+                        style: TextStyle(
+                          color: mainGreen,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 8),
               ],
             ),
           ),
         ),
+
+        // FOUR ROOM CARDS
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          sliver: SliverList(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
+          sliver: SliverGrid(
             delegate: SliverChildBuilderDelegate(
               (context, index) {
                 final room = rooms[index];
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 14),
-                  padding: const EdgeInsets.all(15),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        height: 55, width: 55,
-                        decoration: BoxDecoration(
-                          color: mainGreen.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(15)),
-                        child: const Icon(Icons.headphones,
-                          color: mainGreen, size: 29),
+                return GestureDetector(
+                  onTap: () => openRoom(room['name']!),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: cardGreen,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: Colors.white12,
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(room['title']!,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15)),
-                            const SizedBox(height: 5),
-                            Text(
-                              '${room['host']} • ${room['country']}',
-                              style: const TextStyle(
-                                color: Colors.grey, fontSize: 11)),
-                            const SizedBox(height: 5),
-                            Text('${room['members']} listeners',
-                              style: const TextStyle(
-                                color: Colors.grey, fontSize: 11)),
-                          ],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.network(
+                                room['image']!,
+                                fit: BoxFit.cover,
+                                errorBuilder:
+                                    (context, error, stack) {
+                                  return Container(
+                                    color: const Color(0xFF174332),
+                                    child: const Icon(
+                                      Icons.person,
+                                      color: Colors.white54,
+                                      size: 55,
+                                    ),
+                                  );
+                                },
+                              ),
+                              const Positioned(
+                                top: 8,
+                                left: 8,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.circle,
+                                      color: Colors.red,
+                                      size: 9,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'LIVE',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Positioned(
+                                right: 8,
+                                bottom: 8,
+                                child: Container(
+                                  padding:
+                                      const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black54,
+                                    borderRadius:
+                                        BorderRadius.circular(15),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.headphones,
+                                        size: 13,
+                                        color: Colors.white,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        room['members']!,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      ElevatedButton(
-                        onPressed: () => openRoom(room['title']!),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: mainGreen,
-                          foregroundColor: Colors.white),
-                        child: const Text('Join'),
-                      ),
-                    ],
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                              9, 8, 9, 9),
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                room['name']!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.person,
+                                    size: 13,
+                                    color: mainGreen,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Expanded(
+                                    child: Text(
+                                      room['host']!,
+                                      maxLines: 1,
+                                      overflow:
+                                          TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white60,
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                  ),
+                                  const Icon(
+                                    Icons.mic,
+                                    size: 17,
+                                    color: mainGreen,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 );
               },
               childCount: rooms.length,
+            ),
+            gridDelegate:
+                const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 13,
+              crossAxisSpacing: 12,
+              childAspectRatio: 0.91,
             ),
           ),
         ),
       ],
     );
   }
-}
 
-class VoiceRoomScreen extends StatefulWidget {
-  final String roomTitle;
-  final bool isHost;
+  Widget tab(String title, int index) {
+    final active = selectedTab == index;
 
-  const VoiceRoomScreen({
-    super.key,
-    required this.roomTitle,
-    this.isHost = false,
-  });
-
-  @override
-  State<VoiceRoomScreen> createState() => _VoiceRoomScreenState();
-}
-
-class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
-  bool micOn = false;
-  int selectedTab = 0;
-  final TextEditingController messageController =
-      TextEditingController();
-
-  final List<String> messages = [
-    'Welcome to the room! সবাই সুন্দরভাবে আড্ডা দিন।',
-  ];
-
-  @override
-  void dispose() {
-    messageController.dispose();
-    super.dispose();
-  }
-
-  void sendMessage() {
-    final text = messageController.text.trim();
-    if (text.isEmpty) return;
-
-    setState(() {
-      messages.add('You: $text');
-      messageController.clear();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF061B14),
-      body: SafeArea(
+    return GestureDetector(
+      onTap: () => setState(() => selectedTab = index),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 18, bottom: 8),
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    backgroundColor: mainGreen,
-                    child: Icon(Icons.person, color: Colors.white),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(widget.roomTitle,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold)),
-                        const Text('ID: 1214267',
-                          style: TextStyle(color: Colors.white70)),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.power_settings_new,
-                      color: Colors.white, size: 30),
-                  ),
-                ],
+            Text(
+              title,
+              style: TextStyle(
+                color: active ? Colors.white : Colors.white54,
+                fontSize: 15,
+                fontWeight:
+                    active ? FontWeight.bold : FontWeight.normal,
               ),
             ),
-            const Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 22),
-                child: Text('🏆',
-                  style: TextStyle(fontSize: 25)),
-              ),
-            ),
-            Expanded(
-              flex: 5,
-              child: GridView.builder(
-                padding: const EdgeInsets.all(12),
-                itemCount: 8,
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  mainAxisSpacing: 20,
-                  crossAxisSpacing: 8,
-                  childAspectRatio: 0.85,
+            const SizedBox(height: 6),
+            if (active)
+              Container(
+                width: 27,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: mainGreen,
+                  borderRadius: BorderRadius.circular(5),
                 ),
-                itemBuilder: (context, index) {
-                  final isMySeat = index == 0 && micOn;
-                  return Column(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (index == 0) {
-                            setState(() => micOn = !micOn);
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Seat ${index + 1} is available for guests'),
-                              ),
-                            );
-                          }
-                        },
-                        child: CircleAvatar(
-                          radius: 34,
-                          backgroundColor: isMySeat
-                              ? mainGreen
-                              : Colors.white24,
-                          child: Icon(
-                            isMySeat ? Icons.mic : Icons.mic_none,
-                            color: Colors.white70,
-                            size: 34,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 9),
-                      Text('${index + 1}',
-                        style: const TextStyle(
-                          color: Colors.white, fontSize: 16)),
-                    ],
-                  );
-                },
               ),
-            ),
-            Row(
-              children: [
-                tabButton('All', 0),
-                tabButton('Message', 1),
-                tabButton('Gift', 2),
-              ],
-            ),
-            Expanded(
-              flex: 4,
-              child: selectedTab == 2
-                  ? const Center(
-                      child: Text('🎁  Gifts',
-                        style: TextStyle(
-                          color: Colors.white, fontSize: 22)))
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(18),
-                      itemCount: messages.length,
-                      itemBuilder: (context, index) => Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(messages[index],
-                          style: const TextStyle(
-                            color: Colors.white, fontSize: 15)),
-                      ),
-                    ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () {},
-                    icon: const Icon(Icons.emoji_emotions,
-                      color: Colors.white, size: 30),
-                  ),
-                  Expanded(
-                    child: TextField(
-                      controller: messageController,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        hintText: 'Write a message...',
-                        hintStyle: const TextStyle(color: Colors.white60),
-                        filled: true,
-                        fillColor: Colors.white12,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(25),
-                          borderSide: BorderSide.none),
-                      ),
-                      onSubmitted: (_) => sendMessage(),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: sendMessage,
-                    icon: const Icon(Icons.send,
-                      color: mainGreen),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12, vertical: 12),
-              color: Colors.black26,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  bottomButton(
-                    Icons.waving_hand, 'Hi', () {}),
-                  bottomButton(
-                    Icons.chat_bubble, 'Chat',
-                    () => setState(() => selectedTab = 1)),
-                  bottomButton(
-                    Icons.sports_esports, 'Game', () {}),
-                  bottomButton(
-                    Icons.card_giftcard, 'Gift',
-                    () => setState(() => selectedTab = 2)),
-                  bottomButton(
-                    micOn ? Icons.mic : Icons.mic_off,
-                    micOn ? 'Mic On' : 'Mic Off',
-                    () => setState(() => micOn = !micOn)),
-                  bottomButton(
-                    Icons.exit_to_app, 'Exit',
-                    () => Navigator.pop(context)),
-                ],
-              ),
-            ),
           ],
         ),
       ),
     );
   }
 
-  Widget tabButton(String title, int index) {
-    final selected = selectedTab == index;
-    return TextButton(
-      onPressed: () => setState(() => selectedTab = index),
-      child: Text(title,
-        style: TextStyle(
-          color: selected ? Colors.white : Colors.white60,
-          fontSize: 16,
-          fontWeight:
-              selected ? FontWeight.bold : FontWeight.normal)),
+  Widget dot(bool active) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 3),
+      width: active ? 19 : 6,
+      height: 6,
+      decoration: BoxDecoration(
+        color: active ? mainGreen : Colors.white30,
+        borderRadius: BorderRadius.circular(5),
+      ),
     );
   }
+}
 
-  Widget bottomButton(
-    IconData icon, String label, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+// VOICE ROOM
+class VoiceRoomScreen extends StatefulWidget {
+  final String roomTitle;
+
+  const VoiceRoomScreen({
+    super.key,
+    required this.roomTitle,
+  });
+
+  @override
+  State<VoiceRoomScreen> createState() =>
+      _VoiceRoomScreenState();
+}
+
+class _VoiceRoomScreenState extends State<VoiceRoomScreen> {
+  bool micOn = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: darkGreen,
+      appBar: AppBar(
+        backgroundColor: darkGreen,
+        foregroundColor: Colors.white,
+        title: Text(widget.roomTitle),
+      ),
+      body: Column(
         children: [
-          CircleAvatar(
-            radius: 22,
-            backgroundColor: Colors.white24,
-            child: Icon(icon, color: Colors.white, size: 23),
+          const SizedBox(height: 25),
+          const Text(
+            'VOICE CHAT ROOM',
+            style: TextStyle(
+              color: mainGreen,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          const SizedBox(height: 5),
-          Text(label,
-            style: const TextStyle(
-              color: Colors.white70, fontSize: 10)),
+          Expanded(
+            child: GridView.builder(
+              padding: const EdgeInsets.all(20),
+              itemCount: 8,
+              gridDelegate:
+                  const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4,
+                mainAxisSpacing: 20,
+                crossAxisSpacing: 10,
+              ),
+              itemBuilder: (context, index) {
+                return Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 30,
+                      backgroundColor: cardGreen,
+                      child: Icon(
+                        Icons.mic_none,
+                        color: mainGreen,
+                        size: 30,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      'Seat ${index + 1}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: ElevatedButton.icon(
+              onPressed: () =>
+                  setState(() => micOn = !micOn),
+              icon: Icon(
+                micOn ? Icons.mic : Icons.mic_off,
+              ),
+              label: Text(micOn ? 'Mic On' : 'Mic Off'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: mainGreen,
+                foregroundColor: darkGreen,
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
+// OTHER PAGES
 class SimplePage extends StatelessWidget {
   final String title;
 
@@ -560,16 +632,21 @@ class SimplePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5FAF6),
+      backgroundColor: darkGreen,
       appBar: AppBar(
+        backgroundColor: darkGreen,
+        foregroundColor: Colors.white,
         title: Text(title),
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF008B58),
       ),
       body: Center(
-        child: Text(title,
+        child: Text(
+          title,
           style: const TextStyle(
-            fontSize: 24, fontWeight: FontWeight.bold)),
+            color: Colors.white,
+            fontSize: 25,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     );
   }
