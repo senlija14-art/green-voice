@@ -1,19 +1,20 @@
 
 import 'package:flutter/material.dart';
 
+// App Colors
+const Color adorDarkGreen = Color(0xFF003D30);
+const Color adorMainGreen = Color(0xFF00A878);
+const Color adorLightGreen = Color(0xFFE8F7F0);
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
-
-  static const Color darkGreen = Color(0xFF003D30);
-  static const Color mainGreen = Color(0xFF00A878);
-  static const Color lightGreen = Color(0xFFE8F7F0);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F8F6),
       appBar: AppBar(
-        backgroundColor: darkGreen,
+        backgroundColor: adorDarkGreen,
         foregroundColor: Colors.white,
         title: const Text(
           'My Profile',
@@ -39,11 +40,11 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 const CircleAvatar(
                   radius: 48,
-                  backgroundColor: lightGreen,
+                  backgroundColor: adorLightGreen,
                   child: Icon(
                     Icons.person,
                     size: 55,
-                    color: mainGreen,
+                    color: adorMainGreen,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -52,7 +53,7 @@ class ProfileScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
-                    color: darkGreen,
+                    color: adorDarkGreen,
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -64,7 +65,8 @@ class ProfileScreen extends StatelessWidget {
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.verified, color: mainGreen, size: 18),
+                    Icon(Icons.verified,
+                        color: adorMainGreen, size: 18),
                     SizedBox(width: 5),
                     Text('Verified'),
                     SizedBox(width: 12),
@@ -86,17 +88,22 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+
           const SizedBox(height: 16),
+
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: darkGreen,
+              color: adorDarkGreen,
               borderRadius: BorderRadius.circular(18),
             ),
             child: const Row(
               children: [
-                Icon(Icons.workspace_premium,
-                    color: Colors.amber, size: 38),
+                Icon(
+                  Icons.workspace_premium,
+                  color: Colors.amber,
+                  size: 38,
+                ),
                 SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -118,13 +125,19 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(Icons.arrow_forward_ios,
-                    color: Colors.white, size: 18),
+                Icon(
+                  Icons.arrow_forward_ios,
+                  color: Colors.white,
+                  size: 18,
+                ),
               ],
             ),
           ),
+
           const SizedBox(height: 16),
+
           _sectionTitle('My Wallet'),
+
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -152,41 +165,71 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+
           const SizedBox(height: 18),
+
           _sectionTitle('My Services'),
-          _MenuItem(icon: Icons.people, title: 'My Family'),
-          _MenuItem(icon: Icons.shopping_bag, title: 'Item Bag'),
-          _MenuItem(icon: Icons.favorite, title: 'CP'),
-          _MenuItem(icon: Icons.mic, title: 'My Room'),
-          _MenuItem(icon: Icons.star, title: 'My Level'),
-          _MenuItem(icon: Icons.card_giftcard, title: 'Reward Center'),
-          _MenuItem(icon: Icons.history, title: 'Visit History'),
-          _MenuItem(icon: Icons.settings, title: 'Settings'),
+
+          const _MenuItem(
+            icon: Icons.people,
+            title: 'My Family',
+          ),
+          const _MenuItem(
+            icon: Icons.shopping_bag,
+            title: 'Item Bag',
+          ),
+          const _MenuItem(
+            icon: Icons.favorite,
+            title: 'CP',
+          ),
+          const _MenuItem(
+            icon: Icons.mic,
+            title: 'My Room',
+          ),
+          const _MenuItem(
+            icon: Icons.star,
+            title: 'My Level',
+          ),
+          const _MenuItem(
+            icon: Icons.card_giftcard,
+            title: 'Reward Center',
+          ),
+          const _MenuItem(
+            icon: Icons.history,
+            title: 'Visit History',
+          ),
+          const _MenuItem(
+            icon: Icons.settings,
+            title: 'Settings',
+          ),
         ],
       ),
     );
   }
+}
 
-  static Widget _sectionTitle(String title) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Text(
-        title,
-        style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          color: darkGreen,
-        ),
+Widget _sectionTitle(String title) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Text(
+      title,
+      style: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+        color: adorDarkGreen,
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _StatItem extends StatelessWidget {
   final String title;
   final String value;
 
-  const _StatItem({required this.title, required this.value});
+  const _StatItem({
+    required this.title,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -197,11 +240,14 @@ class _StatItem extends StatelessWidget {
           style: const TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.bold,
-            color: darkGreen,
+            color: adorDarkGreen,
           ),
         ),
         const SizedBox(height: 4),
-        Text(title, style: const TextStyle(color: Colors.grey)),
+        Text(
+          title,
+          style: const TextStyle(color: Colors.grey),
+        ),
       ],
     );
   }
@@ -222,13 +268,18 @@ class _WalletItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Icon(icon, color: mainGreen, size: 28),
+        Icon(icon, color: adorMainGreen, size: 28),
         const SizedBox(height: 7),
         Text(
           value,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        Text(title, style: const TextStyle(color: Colors.grey)),
+        Text(
+          title,
+          style: const TextStyle(color: Colors.grey),
+        ),
       ],
     );
   }
@@ -238,7 +289,10 @@ class _MenuItem extends StatelessWidget {
   final IconData icon;
   final String title;
 
-  const _MenuItem({required this.icon, required this.title});
+  const _MenuItem({
+    required this.icon,
+    required this.title,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -249,9 +303,12 @@ class _MenuItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: ListTile(
-        leading: Icon(icon, color: mainGreen),
+        leading: Icon(icon, color: adorMainGreen),
         title: Text(title),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 15),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+          size: 15,
+        ),
         onTap: () {},
       ),
     );
