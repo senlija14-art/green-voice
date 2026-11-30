@@ -1,3 +1,4 @@
+
 name: Ador Android Build
 
 on:
@@ -20,18 +21,20 @@ jobs:
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.41.9'
+          flutter-version: '3.50.1'
           channel: stable
           cache: true
 
       - name: Verify Flutter Version
-        run: flutter --version
+        run: |
+          flutter --version
+          dart --version
 
       - name: Create Android Project
         run: |
@@ -42,7 +45,9 @@ jobs:
           cp pubspec.yaml app/pubspec.yaml
           rm -rf app/lib
           cp -r lib app/lib
-          if [ -d assets ]; then cp -r assets app/assets; fi
+          if [ -d assets ]; then
+            cp -r assets app/assets
+          fi
 
       - name: Install Dependencies
         working-directory: app
