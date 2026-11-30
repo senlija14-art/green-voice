@@ -12,14 +12,14 @@ dependencies:
   flutter:
     sdk: flutter
 
-  supabase_flutter: 2.14.2
-  zego_uikit: 2.29.3
-  zego_uikit_prebuilt_live_audio_room: 3.16.10
+  supabase_flutter: ^2.14.2
+  zego_uikit: ^2.29.3
+  zego_uikit_prebuilt_live_audio_room: ^3.16.10
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: 4.0.0
+  flutter_lints: ^4.0.0
 
 flutter:
   uses-material-design: true
