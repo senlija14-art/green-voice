@@ -39,10 +39,15 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: false
+          packages: ''
 
-      - name: Install Android SDK
+      - name: Accept Android SDK Licenses and Install SDK
         run: |
-          sdkmanager --install "platforms;android-37"
+          set -e
+          yes | sdkmanager --licenses
+          sdkmanager --install "platform-tools" "platforms;android-37"
 
       - name: Verify Source Files
         run: |
