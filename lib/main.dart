@@ -18,6 +18,9 @@ const Color darkGreen = Color(0xFF004D32);
 const Color mainGreen = Color(0xFF008C4A);
 const Color brightGreen = Color(0xFF19D66B);
 
+const String googleRedirectUrl =
+    'com.ador.live://login-callback/';
+
 class AdorApp extends StatelessWidget {
   const AdorApp({super.key});
 
@@ -35,14 +38,92 @@ class AdorApp extends StatelessWidget {
   }
 }
 
-class LoginScreen extends StatelessWidget {
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
-  void openHome(BuildContext context, String method) {
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  bool googleLoading = false;
+  bool navigating = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+      if (data.event == AuthChangeEvent.signedIn ||
+          data.event == AuthChangeEvent.initialSession) {
+        if (Supabase.instance.client.auth.currentSession != null) {
+          openHome();
+        }
+      }
+    });
+
+    if (Supabase.instance.client.auth.currentSession != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        openHome();
+      });
+    }
+  }
+
+  void openHome() {
+    if (!mounted || navigating) return;
+
+    navigating = true;
+
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) => const HomeScreen(),
+        builder: (_) => const HomeScreen(),
+      ),
+    );
+  }
+
+  Future<void> signInWithGoogle() async {
+    if (googleLoading) return;
+
+    setState(() {
+      googleLoading = true;
+    });
+
+    try {
+      final launched =
+          await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: googleRedirectUrl,
+      );
+
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Google Login চালু করা যায়নি'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Google Login Error: $e'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          googleLoading = false;
+        });
+      }
+    }
+  }
+
+  void showNotReady(String method) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$method Login এখনো চালু করা হয়নি'),
       ),
     );
   }
@@ -193,8 +274,9 @@ class LoginScreen extends StatelessWidget {
                             width: double.infinity,
                             height: 68,
                             child: ElevatedButton(
-                              onPressed: () =>
-                                  openHome(context, 'Google'),
+                              onPressed: googleLoading
+                                  ? null
+                                  : signInWithGoogle,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
                                 foregroundColor: darkGreen,
@@ -204,11 +286,11 @@ class LoginScreen extends StatelessWidget {
                                       BorderRadius.circular(45),
                                 ),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.center,
                                 children: [
-                                  Text(
+                                  const Text(
                                     'G',
                                     style: TextStyle(
                                       fontSize: 34,
@@ -216,10 +298,12 @@ class LoginScreen extends StatelessWidget {
                                       color: Color(0xFF4285F4),
                                     ),
                                   ),
-                                  SizedBox(width: 18),
+                                  const SizedBox(width: 18),
                                   Text(
-                                    'Continue with Google',
-                                    style: TextStyle(
+                                    googleLoading
+                                        ? 'Connecting...'
+                                        : 'Continue with Google',
+                                    style: const TextStyle(
                                       fontSize: 19,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -270,14 +354,14 @@ class LoginScreen extends StatelessWidget {
                                 icon: Icons.facebook,
                                 color: const Color(0xFF1877F2),
                                 onTap: () =>
-                                    openHome(context, 'Facebook'),
+                                    showNotReady('Facebook'),
                               ),
                               const SizedBox(width: 65),
                               socialButton(
                                 icon: Icons.phone,
                                 color: const Color(0xFF079D50),
                                 onTap: () =>
-                                    openHome(context, 'Phone'),
+                                    showNotReady('Phone'),
                               ),
                             ],
                           ),
