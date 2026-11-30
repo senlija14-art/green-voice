@@ -47,11 +47,17 @@ jobs:
           fi
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platforms;android-35
-            build-tools;35.0.0
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+
+          if [ -z "$SDKMANAGER" ]; then
+            echo "ERROR: sdkmanager not found"
+            exit 1
+          fi
+
+          yes | "$SDKMANAGER" --licenses || true
+
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Dependencies
         working-directory: app
@@ -77,25 +83,17 @@ jobs:
           source = file.read_text()
 
           source, count = re.subn(
-              r'(?m)^(\s*)compileSdk\s*=\s*.*$',
-              r'\g<1>compileSdk = 35',
+              r'(?m)^(\s*compileSdk\s*(?:=\s*)?).*$',
+              r'\g<1>35',
               source,
               count=1
           )
 
           if count == 0:
-              source, count = re.subn(
-                  r'(?m)^(\s*)compileSdkVersion\s+.*$',
-                  r'\g<1>compileSdkVersion 35',
-                  source,
-                  count=1
-              )
-
-          if count == 0:
-              raise SystemExit("Could not update compileSdk")
+              raise SystemExit("compileSdk setting not found")
 
           file.write_text(source)
-          print("compileSdk successfully set to 35")
+          print("compileSdk set to 35")
           PY
 
       - name: Fix Zego Gradle
