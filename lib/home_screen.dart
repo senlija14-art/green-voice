@@ -55,7 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
       homeContent(),
       const SimplePage(title: 'Explore'),
       const SimplePage(title: 'Messages'),
-      ProfileScreen(),
+      const ProfileScreen(),
     ];
 
     return Scaffold(
@@ -145,7 +145,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
+
                 const SizedBox(height: 20),
+
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(22),
@@ -186,7 +188,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ],
                   ),
                 ),
+
                 const SizedBox(height: 24),
+
                 const Text(
                   'Categories',
                   style: TextStyle(
@@ -194,7 +198,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
                 const SizedBox(height: 12),
+
                 SizedBox(
                   height: 42,
                   child: ListView.builder(
@@ -241,7 +247,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
                 ),
+
                 const SizedBox(height: 24),
+
                 const Text(
                   'Live Voice Rooms',
                   style: TextStyle(
@@ -249,11 +257,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
                 const SizedBox(height: 14),
               ],
             ),
           ),
         ),
+
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 18),
           sliver: SliverList(
@@ -291,7 +301,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           size: 29,
                         ),
                       ),
+
                       const SizedBox(width: 12),
+
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,6 +334,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
+
                       ElevatedButton(
                         onPressed: () {},
                         style: ElevatedButton.styleFrom(
