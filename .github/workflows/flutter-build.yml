@@ -46,10 +46,12 @@ jobs:
             cp -r assets app/assets
           fi
 
-      - name: Install Android SDK 35
-        run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Install Dependencies
         working-directory: app
@@ -62,27 +64,38 @@ jobs:
           from pathlib import Path
           import re
 
-          file = Path("android/app/build.gradle")
-          if not file.exists():
-              file = Path("android/app/build.gradle.kts")
+          files = [
+              Path("android/app/build.gradle"),
+              Path("android/app/build.gradle.kts")
+          ]
 
-          if not file.exists():
-              raise SystemExit("Android app Gradle file not found")
+          file = next((p for p in files if p.exists()), None)
+
+          if file is None:
+              raise SystemExit("Android Gradle file not found")
 
           source = file.read_text()
 
           source, count = re.subn(
-              r'(?m)^(\s*compileSdk\s*(?:=\s*)?).*$',
-              r'\g<1>35',
+              r'(?m)^(\s*)compileSdk\s*=\s*.*$',
+              r'\g<1>compileSdk = 35',
               source,
               count=1
           )
 
           if count == 0:
-              raise SystemExit("compileSdk setting not found")
+              source, count = re.subn(
+                  r'(?m)^(\s*)compileSdkVersion\s+.*$',
+                  r'\g<1>compileSdkVersion 35',
+                  source,
+                  count=1
+              )
+
+          if count == 0:
+              raise SystemExit("Could not update compileSdk")
 
           file.write_text(source)
-          print("compileSdk set to 35")
+          print("compileSdk successfully set to 35")
           PY
 
       - name: Fix Zego Gradle
@@ -90,12 +103,36 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
 
           cache = Path.home() / ".pub-cache/hosted/pub.dev"
 
           for file in cache.glob("zego_zim-*/android/build.gradle"):
               source = file.read_text()
               source = source.replace("jcenter()", "mavenCentral()")
+
+              pattern = re.compile(
+                  r"(?m)^[ \t]*apply plugin:\s*['\"]kotlin-android['\"][ \t]*\n"
+              )
+
+              kotlin_lines = pattern.findall(source)
+              source = pattern.sub("", source)
+
+              if kotlin_lines:
+                  android_pattern = re.compile(
+                      r"(?m)^([ \t]*apply plugin:\s*['\"]com\.android\.library['\"][ \t]*)$"
+                  )
+                  match = android_pattern.search(source)
+
+                  if match:
+                      indent = re.match(r"[ \t]*", match.group(1)).group()
+                      source = (
+                          source[:match.end()]
+                          + "\n"
+                          + indent + "apply plugin: 'kotlin-android'"
+                          + source[match.end():]
+                      )
+
               file.write_text(source)
               print("Checked:", file)
           PY
