@@ -1,3 +1,4 @@
+
 name: Ador Android Build
 
 on:
@@ -17,31 +18,93 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.29.0'
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
 
-      - name: Verify Flutter and Dart
+      - name: Verify Tools
         run: |
           flutter --version
           dart --version
+          java -version
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK
+        run: |
+          sdkmanager --install "platforms;android-37"
+
+      - name: Verify Source Files
+        run: |
+          test -f pubspec.yaml
+          test -f lib/main.dart
+          test -f lib/home_screen.dart
+          test -f lib/profile_screen.dart
 
       - name: Create Android Project
         run: |
           flutter create --platforms=android --org com.ador.live app
 
-      - name: Copy Ador Source Code
+      - name: Copy Ador Files
         run: |
           cp pubspec.yaml app/pubspec.yaml
           rm -rf app/lib
           cp -r lib app/lib
-          if [ -d assets ]; then cp -r assets app/assets; fi
 
-      - name: Verify Zego Version
+          if [ -d assets ]; then
+            cp -r assets app/assets
+          fi
+
+      - name: Set Android Compile SDK
         working-directory: app
         run: |
-          grep "zego_uikit:" pubspec.yaml
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          files = [
+              Path("android/app/build.gradle.kts"),
+              Path("android/app/build.gradle")
+          ]
+
+          gradle = next((p for p in files if p.exists()), None)
+
+          if gradle is None:
+              raise SystemExit("Gradle file not found")
+
+          source = gradle.read_text()
+
+          patterns = [
+              (r'compileSdk\s*=\s*flutter\.compileSdkVersion',
+               'compileSdk = 37'),
+              (r'compileSdkVersion\s+flutter\.compileSdkVersion',
+               'compileSdkVersion 37'),
+              (r'compileSdk\s+flutter\.compileSdkVersion',
+               'compileSdk 37')
+          ]
+
+          for pattern, replacement in patterns:
+              source, count = re.subn(
+                  pattern, replacement, source, count=1
+              )
+              if count:
+                  gradle.write_text(source)
+                  print("Compile SDK set to 37")
+                  break
+          else:
+              raise SystemExit("Could not set Compile SDK")
+
+          PY
 
       - name: Install Dependencies
         working-directory: app
@@ -51,8 +114,14 @@ jobs:
         working-directory: app
         run: flutter build apk --release
 
-      - name: Upload Ador APK
+      - name: Check APK
+        run: |
+          test -s app/build/app/outputs/flutter-apk/app-release.apk
+          echo "Ador APK created successfully"
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Ador-Android
           path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
