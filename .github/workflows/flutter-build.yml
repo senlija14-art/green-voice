@@ -1,3 +1,4 @@
+
 name: Ador Android Build
 
 on:
@@ -30,106 +31,97 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Verify Flutter
+      - name: Verify Tools
         run: |
           flutter --version
           dart --version
           java -version
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK 37
+      - name: Install Android SDK
         run: |
-          yes | sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0"
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          if [ -d "$SDK_DIR/platforms/android-37.0" ] && [ ! -e "$SDK_DIR/platforms/android-37" ]; then
-            ln -s android-37.0 "$SDK_DIR/platforms/android-37"
-          fi
+          sdkmanager --install "platforms;android-37"
+
+      - name: Verify Source Files
+        run: |
+          test -f pubspec.yaml
+          test -f lib/main.dart
+          test -f lib/home_screen.dart
+          test -f lib/profile_screen.dart
 
       - name: Create Android Project
         run: |
           flutter create --platforms=android --org com.ador.live app
 
-      - name: Copy Ador Source Code
+      - name: Copy Ador Files
         run: |
           cp pubspec.yaml app/pubspec.yaml
           rm -rf app/lib
           cp -r lib app/lib
+
           if [ -d assets ]; then
             cp -r assets app/assets
           fi
 
-      - name: Configure Android compileSdk
+      - name: Set Android Compile SDK
         working-directory: app
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
 
-          file = Path("android/app/build.gradle.kts")
+          files = [
+              Path("android/app/build.gradle.kts"),
+              Path("android/app/build.gradle")
+          ]
 
-          if not file.exists():
-              file = Path("android/app/build.gradle")
+          gradle = next((p for p in files if p.exists()), None)
 
-          if not file.exists():
-              raise SystemExit("Android app Gradle file not found")
+          if gradle is None:
+              raise SystemExit("Gradle file not found")
 
-          source = file.read_text()
+          source = gradle.read_text()
 
-          old = "compileSdk = flutter.compileSdkVersion"
-          if old in source:
-              source = source.replace(
-                  old, "compileSdk = 37\n    compileSdkMinor = 0", 1
+          patterns = [
+              (r'compileSdk\s*=\s*flutter\.compileSdkVersion',
+               'compileSdk = 37'),
+              (r'compileSdkVersion\s+flutter\.compileSdkVersion',
+               'compileSdkVersion 37'),
+              (r'compileSdk\s+flutter\.compileSdkVersion',
+               'compileSdk 37')
+          ]
+
+          for pattern, replacement in patterns:
+              source, count = re.subn(
+                  pattern, replacement, source, count=1
               )
+              if count:
+                  gradle.write_text(source)
+                  print("Compile SDK set to 37")
+                  break
           else:
-              old = "compileSdkVersion flutter.compileSdkVersion"
-              if old not in source:
-                  raise SystemExit("compileSdk setting not found")
-              source = source.replace(
-                  old, "compileSdkVersion 37", 1
-              )
+              raise SystemExit("Could not set Compile SDK")
 
-          file.write_text(source)
-          print("compileSdk configured to 37.0")
           PY
 
       - name: Install Dependencies
         working-directory: app
         run: flutter pub get
 
-      - name: Patch Plugins for Gradle 9
-        run: |
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-
-          pub_cache = Path(os.environ.get("PUB_CACHE", Path.home() / ".pub-cache"))
-          hosted = pub_cache / "hosted"
-          count = 0
-
-          if hosted.exists():
-              for pattern in ("build.gradle", "build.gradle.kts"):
-                  for file in hosted.rglob(pattern):
-                      text = file.read_text(errors="ignore")
-                      if "jcenter()" in text:
-                          file.write_text(text.replace("jcenter()", "mavenCentral()"))
-                          print(f"Patched: {file}")
-                          count += 1
-
-          print(f"Total patched files: {count}")
-          PY
-
-      - name: Check Dependencies
-        working-directory: app
-        run: flutter pub deps
-
       - name: Build Ador APK
         working-directory: app
         run: flutter build apk --release
 
-      - name: Upload Ador APK
+      - name: Check APK
+        run: |
+          test -s app/build/app/outputs/flutter-apk/app-release.apk
+          echo "Ador APK created successfully"
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Ador-Android
           path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
