@@ -1,13 +1,88 @@
 
-import 'package:flutter/material.dart';
+import 'dart:io';
 
-// App Colors
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 const Color adorDarkGreen = Color(0xFF003D30);
 const Color adorMainGreen = Color(0xFF00A878);
 const Color adorLightGreen = Color(0xFFE8F7F0);
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  File? _photoFile;
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedPhoto();
+  }
+
+  Future<void> _loadSavedPhoto() async {
+    final prefs = await SharedPreferences.getInstance();
+    final path = prefs.getString('ador_profile_photo');
+
+    if (path != null && await File(path).exists()) {
+      if (!mounted) return;
+      setState(() {
+        _photoFile = File(path);
+      });
+    }
+  }
+
+  Future<void> _changePhoto() async {
+    try {
+      final picker = ImagePicker();
+
+      final XFile? image = await picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1000,
+      );
+
+      if (image == null) return;
+
+      setState(() => _loading = true);
+
+      final directory = await getApplicationDocumentsDirectory();
+      final path = '${directory.path}/ador_profile_photo.jpg';
+
+      await File(image.path).copy(path);
+
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('ador_profile_photo', path);
+
+      if (!mounted) return;
+
+      setState(() {
+        _photoFile = File(path);
+        _loading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Profile photo updated successfully!'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() => _loading = false);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Photo update failed: $e')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,14 +113,51 @@ class ProfileScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                const CircleAvatar(
-                  radius: 48,
-                  backgroundColor: adorLightGreen,
-                  child: Icon(
-                    Icons.person,
-                    size: 55,
-                    color: adorMainGreen,
+                GestureDetector(
+                  onTap: _loading ? null : _changePhoto,
+                  child: Stack(
+                    children: [
+                      CircleAvatar(
+                        radius: 48,
+                        backgroundColor: adorLightGreen,
+                        backgroundImage: _photoFile != null
+                            ? FileImage(_photoFile!)
+                            : null,
+                        child: _loading
+                            ? const CircularProgressIndicator(
+                                color: adorMainGreen,
+                              )
+                            : _photoFile == null
+                                ? const Icon(
+                                    Icons.person,
+                                    size: 55,
+                                    color: adorMainGreen,
+                                  )
+                                : null,
+                      ),
+                      Positioned(
+                        right: 0,
+                        bottom: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(7),
+                          decoration: const BoxDecoration(
+                            color: adorMainGreen,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.camera_alt,
+                            size: 18,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Tap photo to change',
+                  style: TextStyle(color: Colors.grey, fontSize: 12),
                 ),
                 const SizedBox(height: 12),
                 const Text(
@@ -88,9 +200,7 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
-
           const SizedBox(height: 16),
-
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
@@ -99,11 +209,8 @@ class ProfileScreen extends StatelessWidget {
             ),
             child: const Row(
               children: [
-                Icon(
-                  Icons.workspace_premium,
-                  color: Colors.amber,
-                  size: 38,
-                ),
+                Icon(Icons.workspace_premium,
+                    color: Colors.amber, size: 38),
                 SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -125,19 +232,13 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.arrow_forward_ios,
-                  color: Colors.white,
-                  size: 18,
-                ),
+                Icon(Icons.arrow_forward_ios,
+                    color: Colors.white, size: 18),
               ],
             ),
           ),
-
           const SizedBox(height: 16),
-
           _sectionTitle('My Wallet'),
-
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
@@ -165,43 +266,16 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
-
           const SizedBox(height: 18),
-
           _sectionTitle('My Services'),
-
-          const _MenuItem(
-            icon: Icons.people,
-            title: 'My Family',
-          ),
-          const _MenuItem(
-            icon: Icons.shopping_bag,
-            title: 'Item Bag',
-          ),
-          const _MenuItem(
-            icon: Icons.favorite,
-            title: 'CP',
-          ),
-          const _MenuItem(
-            icon: Icons.mic,
-            title: 'My Room',
-          ),
-          const _MenuItem(
-            icon: Icons.star,
-            title: 'My Level',
-          ),
-          const _MenuItem(
-            icon: Icons.card_giftcard,
-            title: 'Reward Center',
-          ),
-          const _MenuItem(
-            icon: Icons.history,
-            title: 'Visit History',
-          ),
-          const _MenuItem(
-            icon: Icons.settings,
-            title: 'Settings',
-          ),
+          const _MenuItem(icon: Icons.people, title: 'My Family'),
+          const _MenuItem(icon: Icons.shopping_bag, title: 'Item Bag'),
+          const _MenuItem(icon: Icons.favorite, title: 'CP'),
+          const _MenuItem(icon: Icons.mic, title: 'My Room'),
+          const _MenuItem(icon: Icons.star, title: 'My Level'),
+          const _MenuItem(icon: Icons.card_giftcard, title: 'Reward Center'),
+          const _MenuItem(icon: Icons.history, title: 'Visit History'),
+          const _MenuItem(icon: Icons.settings, title: 'Settings'),
         ],
       ),
     );
@@ -226,10 +300,7 @@ class _StatItem extends StatelessWidget {
   final String title;
   final String value;
 
-  const _StatItem({
-    required this.title,
-    required this.value,
-  });
+  const _StatItem({required this.title, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -244,10 +315,7 @@ class _StatItem extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          title,
-          style: const TextStyle(color: Colors.grey),
-        ),
+        Text(title, style: const TextStyle(color: Colors.grey)),
       ],
     );
   }
@@ -270,16 +338,8 @@ class _WalletItem extends StatelessWidget {
       children: [
         Icon(icon, color: adorMainGreen, size: 28),
         const SizedBox(height: 7),
-        Text(
-          value,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        Text(
-          title,
-          style: const TextStyle(color: Colors.grey),
-        ),
+        Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+        Text(title, style: const TextStyle(color: Colors.grey)),
       ],
     );
   }
@@ -289,10 +349,7 @@ class _MenuItem extends StatelessWidget {
   final IconData icon;
   final String title;
 
-  const _MenuItem({
-    required this.icon,
-    required this.title,
-  });
+  const _MenuItem({required this.icon, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -305,10 +362,7 @@ class _MenuItem extends StatelessWidget {
       child: ListTile(
         leading: Icon(icon, color: adorMainGreen),
         title: Text(title),
-        trailing: const Icon(
-          Icons.arrow_forward_ios,
-          size: 15,
-        ),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 15),
         onTap: () {},
       ),
     );
